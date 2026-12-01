@@ -1,6 +1,7 @@
 #include <AEEngine.h>
 #include <imgui/imgui.h>
 #include "Level 1.h"
+#include "../Components/particle_entity.hh"
 
 
 int mode = 0;
@@ -9,7 +10,10 @@ bool ShowFrameworkMenu();
 
 void Level_1_Load()
 {
-
+	Particle* particle = nullptr;
+	for (int i = 0; i < 100; i++) {
+		particle = new Particle(10.f,10.f);
+	}
 }
 
 void Level_1_Init()
