@@ -1,5 +1,29 @@
 #include "particle_entity.hh"
 
+static const int POOL_SIZE = 5000;
+static const int CHUNK_SIZE = sizeof(Particle);
+static char buffer[POOL_SIZE * CHUNK_SIZE];
+static bool occupied[POOL_SIZE];
+
+void Particle::Update() {
+    PositionComponent* position = static_cast<PositionComponent*>(getComponent("Position"));
+    position->setPosition(position->getX() + velocity.x, position->getY() + velocity.y);
+
+    velocity.x *= 0.99f;
+    velocity.y *= 0.99f;
+
+    velocity.y -= gravity;
+
+    timer--;
+    if (timer <= 0)
+        active = false;
+}
+
+void Particle::Draw() {
+    RenderComponent* render = static_cast<RenderComponent*>(getComponent("Render"));
+    render->Draw();
+}
+
 void* Particle::operator new(std::size_t bytes) {
     for (int i = 0; i < POOL_SIZE; ++i) {
         if (!occupied[i]) {

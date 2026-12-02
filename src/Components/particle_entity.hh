@@ -1,22 +1,22 @@
 #pragma once
+#include <AEEngine.h>
 #include "../framework/entity.hh"
+#include "position_component.hh"
+#include "render_component.hh"
 
 class Particle : public Entity {
 protected:
-	float x, y;
+	AEVec2 velocity = AEVec2(0.f, 0.f);
+	float gravity = .3f;
+
+	int timer = 30;
 
 public:
-	Particle(float x_, float y_) : x(x_), y(y_) {};
+	Particle(float x_, float y_) : velocity(x_, y_) { active = true; timer = 30; };
 
 	static void* operator new(std::size_t bytes);
 	static void operator delete(void* ptr, std::size_t bytes);
 
-	void Update() override {};
-
-	virtual void Draw() override {};
+	void Update() override;
+	virtual void Draw() override;
 };
-
-static const int POOL_SIZE = 100;
-static const int CHUNK_SIZE = sizeof(Particle);
-static char buffer[POOL_SIZE * CHUNK_SIZE];
-static bool occupied[POOL_SIZE];

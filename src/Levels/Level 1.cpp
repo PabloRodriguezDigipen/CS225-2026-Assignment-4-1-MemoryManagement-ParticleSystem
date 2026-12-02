@@ -2,18 +2,25 @@
 #include <imgui/imgui.h>
 #include "Level 1.h"
 #include "../Components/particle_entity.hh"
+#include "../Components/render_component.hh"
+#include "../Components/position_component.hh"
+#include <random>
+#include <algorithm>
+#include <functional>
 
+std::random_device rd;
+std::mt19937 gen(rd());
+std::uniform_real_distribution<float> dist(-10.0f, 10.0f);
 
 int mode = 0;
+
+std::vector<Particle*> particles;
 
 bool ShowFrameworkMenu();
 
 void Level_1_Load()
 {
-	Particle* particle = nullptr;
-	for (int i = 0; i < 100; i++) {
-		particle = new Particle(10.f,10.f);
-	}
+
 }
 
 void Level_1_Init()
@@ -27,6 +34,34 @@ void Level_1_Update()
 	KeyboardInput();
 	bool guiActive = ShowFrameworkMenu();
 
+	Particle* particle = nullptr;
+	for (int i = 0; i < 10; i++) {
+		float x = dist(gen);
+		float y = dist(gen);
+		particle = new Particle(x, y);
+
+		PositionComponent* position = new PositionComponent(0, 0);
+		particle->attach(position);
+		RenderComponent* render = new RenderComponent();
+		particle->attach(render);
+
+		particles.push_back(particle);
+	}
+
+	for (auto i = particles.begin(); i != particles.end(); ) {
+		Particle* particle = *i;
+
+		particle->Update();
+		particle->Draw();
+
+		if (particle->active) {
+			i++;
+		}
+		else {
+			delete particle;
+			i = particles.erase(i);
+		}
+	}
 }
 
 void Level_1_Render()
@@ -40,7 +75,10 @@ void Level_1_Render()
 void Level_1_Free()
 {
 	// Clean up particle system
+	for (int i = 0; i < particles.size(); i++)
+        delete particles[i];
 
+    particles.clear();
 }
 
 void Level_1_Unload()
