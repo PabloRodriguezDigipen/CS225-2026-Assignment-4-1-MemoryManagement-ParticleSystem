@@ -4,18 +4,20 @@
 #include "../Components/particle_entity.hh"
 #include "../Components/render_component.hh"
 #include "../Components/position_component.hh"
-#include <random>
 #include <algorithm>
 #include <functional>
 
+//rng for the particles' directions after being shot
+#include <random>
 std::random_device rd;
 std::mt19937 gen(rd());
-std::uniform_real_distribution<float> dist(-3.0f, 3.0f);
+std::uniform_real_distribution<float> dist(-30.0f, 30.0f);
 
 int frame = 0;
 
 int mode = 0;
 
+//vector of particles to acces them
 std::vector<Particle*> particles;
 
 bool ShowFrameworkMenu();
@@ -39,31 +41,40 @@ void Level_1_Update()
 	KeyboardInput();
 	bool guiActive = ShowFrameworkMenu();
 
+	//get the mouse's postion
 	AEVec2 mousePos = AEGetMouseData().position;
 
+	//create 10 particles
 	Particle* particle = nullptr;
 	for (int i = 0; i < 10; i++) {
+
+		//generate a random direction for the particle
 		float x = dist(gen);
 		float y = dist(gen);
-		particle = new Particle(x, y);
+		particle = new Particle(x/10.f, y/10.f);
 
+		//attach render an position components to the particle, putting it on the mouse position
 		PositionComponent* position = new PositionComponent(mousePos.x, mousePos.y);
 		particle->attach(position);
 		RenderComponent* render = new RenderComponent();
 		particle->attach(render);
 
+		//push the particle to the vector container
 		particles.push_back(particle);
 	}
 
+	//for all the existing particles
 	for (auto i = particles.begin(); i != particles.end(); ) {
 		Particle* particle = *i;
 
+		//update and draw them
 		particle->Update();
 		particle->Draw();
 
-		if (particle->active) {
+		//if the particle is active, pass to the next one
+		if (particle->active)
 			i++;
-		}
+		//if its innactive, delete the particle and erase it from the vector
 		else {
 			delete particle;
 			i = particles.erase(i);
@@ -82,9 +93,12 @@ void Level_1_Render()
 void Level_1_Free()
 {
 	// Clean up particle system
+
+	//loop and delete the stored particles
 	for (int i = 0; i < particles.size(); i++)
         delete particles[i];
 
+	//clear the vector
     particles.clear();
 }
 

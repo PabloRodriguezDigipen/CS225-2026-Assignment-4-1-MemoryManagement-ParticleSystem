@@ -13,8 +13,10 @@ RenderComponent::RenderComponent() : Component("Render")
 
 void RenderComponent::Draw()
 {
-	PositionComponent* position = static_cast<PositionComponent*>(mOwner->getComponent("Position"));
-	AEGfxCircle(position->getX(), position->getY(), 2, AEGfxColor(255, 0, 0), 20);
+	if (mOwner->active) {
+		PositionComponent* position = static_cast<PositionComponent*>(mOwner->getComponent("Position"));
+		AEGfxCircle(position->getX(), position->getY(), 3, AEGfxColor(255, 0, 0), 20);
+	}
 }
 
 RenderComponent::~RenderComponent() {
