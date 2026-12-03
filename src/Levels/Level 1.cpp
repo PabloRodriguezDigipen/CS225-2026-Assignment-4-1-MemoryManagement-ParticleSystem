@@ -10,7 +10,9 @@
 
 std::random_device rd;
 std::mt19937 gen(rd());
-std::uniform_real_distribution<float> dist(-10.0f, 10.0f);
+std::uniform_real_distribution<float> dist(-3.0f, 3.0f);
+
+int frame = 0;
 
 int mode = 0;
 
@@ -30,9 +32,14 @@ void Level_1_Init()
 
 void Level_1_Update()
 {
+	printf("frame %i \n", frame);
+	frame++;
+
 	// core keyboard shortcuts and GUI, do not delete this code!
 	KeyboardInput();
 	bool guiActive = ShowFrameworkMenu();
+
+	AEVec2 mousePos = AEGetMouseData().position;
 
 	Particle* particle = nullptr;
 	for (int i = 0; i < 10; i++) {
@@ -40,7 +47,7 @@ void Level_1_Update()
 		float y = dist(gen);
 		particle = new Particle(x, y);
 
-		PositionComponent* position = new PositionComponent(0, 0);
+		PositionComponent* position = new PositionComponent(mousePos.x, mousePos.y);
 		particle->attach(position);
 		RenderComponent* render = new RenderComponent();
 		particle->attach(render);

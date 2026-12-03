@@ -7,12 +7,12 @@
 class Particle : public Entity {
 protected:
 	AEVec2 velocity = AEVec2(0.f, 0.f);
-	float gravity = .3f;
+	float gravity = .2f;
 
-	int timer = 30;
+	int timer = 0;
 
 public:
-	Particle(float x_, float y_) : velocity(x_, y_) { active = true; timer = 30; };
+	Particle(float x_, float y_) : velocity(x_, y_) { active = true; };
 
 	static void* operator new(std::size_t bytes);
 	static void operator delete(void* ptr, std::size_t bytes);

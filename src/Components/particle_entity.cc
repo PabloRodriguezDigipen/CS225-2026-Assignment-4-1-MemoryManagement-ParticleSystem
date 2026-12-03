@@ -14,8 +14,8 @@ void Particle::Update() {
 
     velocity.y -= gravity;
 
-    timer--;
-    if (timer <= 0)
+    timer++;
+    if (timer >= 120)
         active = false;
 }
 
@@ -43,7 +43,17 @@ void Particle::operator delete(void* ptr, std::size_t bytes) {
     char* address = static_cast<char*>(ptr);
 
     int index = (address - buffer) / sizeof(Particle);
-    std::cout << "Memory slot " << index << " is free" << std::endl;
 
+    if (index < 0 || index >= POOL_SIZE) {
+        std::cout << "ERROR: Invalid memory address!" << std::endl;
+        return;
+    }
+
+    if (!occupied[index]) {
+        std::cout << "ERROR: Slot already free! " << index << std::endl;
+        return;
+    }
+
+    std::cout << "Memory slot " << index << " is free" << std::endl;
     occupied[index] = false;
 }
